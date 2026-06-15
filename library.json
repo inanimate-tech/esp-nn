@@ -1,0 +1,14 @@
+{
+  "name": "esp-nn",
+  "_comment": "PlatformIO kernel-selection overlay. name 'esp-nn' is load-bearing: platformio.ini hardcodes it in -I paths. The esp32p4 exclusion is REQUIRED — those files use P4 RISC-V asm (x29/x30/x31) and are NOT target-guarded, so they break an S3 build (the S3 _ansi.c/_opt.c files ARE guarded on CONFIG_IDF_TARGET_ESP32S3 and are safe). On every rebase onto a newer upstream commit, re-check src/ for any new unguarded per-target dir that needs excluding here.",
+  "build": {
+    "includeDir": "include",
+    "srcDir": ".",
+    "flags": ["-Isrc/common"],
+    "srcFilter": [
+      "+<src/**/*.c>",
+      "+<src/**/*.S>",
+      "-<src/**/*esp32p4*>"
+    ]
+  }
+}
