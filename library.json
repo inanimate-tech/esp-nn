@@ -1,0 +1,14 @@
+{
+  "name": "esp-nn",
+  "_comment": "PlatformIO kernel-selection overlay. name 'esp-nn' is load-bearing: platformio.ini hardcodes it in -I paths. The riscv_pie exclusion is REQUIRED — those files are RISC-V P-extension asm (x29/x30/x31) for the P4/S31 and are NOT target-guarded, so they break an S3 build (the S3 _ansi.c/_opt.c files ARE guarded on CONFIG_IDF_TARGET_ESP32S3 and are safe). Upstream renames this family as it grows — esp32p4 became riscv_pie in 1.3.0 — so a stale pattern here excludes nothing and fails at assembly. On every rebase onto a newer upstream commit, re-check src/ for any new or renamed unguarded per-target file that needs excluding.",
+  "build": {
+    "includeDir": "include",
+    "srcDir": ".",
+    "flags": ["-Isrc/common"],
+    "srcFilter": [
+      "+<src/**/*.c>",
+      "+<src/**/*.S>",
+      "-<src/**/*riscv_pie*>"
+    ]
+  }
+}
