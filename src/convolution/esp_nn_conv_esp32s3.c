@@ -103,8 +103,16 @@ extern void esp_nn_conv_s8_1x1(const int8_t *input,
                                 const int32_t activation_max,
                                 void *scratch);
 
-/* Debug heap checks — enable to find buffer overruns */
-#if CONFIG_IDF_CMAKE
+/* Debug heap checks — enable to find buffer overruns.
+ *
+ * Opt-in (-DESP_NN_CONV_HEAP_CHECK), never on by default: keyed on
+ * CONFIG_IDF_CMAKE, which every ESP-IDF build defines, this ran
+ * heap_caps_check_integrity_all() after EVERY convolution — a walk of every
+ * block in every heap, under the heap lock, on the inference task. Cheap
+ * while the heap is small; with a large fragmented heap (an LVGL app's
+ * thousands of blocks) it takes seconds per hop and starves the idle task
+ * into a task watchdog reset. Seen on a hawthorn stopwatch, 2026-09-07. */
+#if defined(ESP_NN_CONV_HEAP_CHECK) && CONFIG_IDF_CMAKE
 #include "esp_heap_caps.h"
 #define CONV_HEAP_CHECK(tag) do { \
     if (!heap_caps_check_integrity_all(false)) { \
